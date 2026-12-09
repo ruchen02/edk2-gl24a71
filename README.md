@@ -43,8 +43,8 @@ SimpleFbDxe screen driver is from imbushuo's [Lumia950XLPkg](https://github.com/
 
 ## GL24A71 (MSM8905) port notes
 
-This tree carries a port for the **GL24A71** feature phone (MSM8905 / Snapdragon
-210, 512 MiB RAM, PM8909, 240x320 SPI panel).
+This tree carries a port for the **GL24A71** feature phone, also known as the
+**UNNO F3** (MSM8905 / Snapdragon 210, 512 MiB RAM, PM8909, 240x320 SPI panel).
 
 ### Working
 
