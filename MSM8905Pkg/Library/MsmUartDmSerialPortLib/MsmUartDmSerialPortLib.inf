@@ -1,0 +1,28 @@
+## @file
+#  Serial Port Library for the Qualcomm UARTDM block (MSM8905 BLSP UART1).
+#
+#  The preceding bootloader (lk2nd) already configures the UART for 115200 8N1,
+#  so this instance only needs to transmit bytes using the same FIFO protocol.
+#
+#  Copyright (c) 2026, FIXME
+#
+#  SPDX-License-Identifier: BSD-2-Clause-Patent
+#
+##
+
+[Defines]
+  INF_VERSION                    = 0x00010005
+  BASE_NAME                      = MsmUartDmSerialPortLib
+  FILE_GUID                      = 5f2b9c14-7d3e-4a61-9b8e-2c4d5e6f7a80
+  MODULE_TYPE                    = BASE
+  VERSION_STRING                 = 1.0
+  LIBRARY_CLASS                  = SerialPortLib
+
+[Sources]
+  MsmUartDmSerialPortLib.c
+
+[Packages]
+  MdePkg/MdePkg.dec
+
+[LibraryClasses]
+  IoLib

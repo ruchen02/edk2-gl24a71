@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<data>
+  <program SECTOR_SIZE_IN_BYTES="512" file_sector_offset="0" filename="lk2nd-msm8905-pad.img" label="boot" num_partition_sectors="701" physical_partition_number="0" start_sector="396384" />
+  <program SECTOR_SIZE_IN_BYTES="512" file_sector_offset="0" filename="blank-edk2.bin" label="boot" num_partition_sectors="15704" physical_partition_number="0" start_sector="397408" />
+</data>

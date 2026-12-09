@@ -1,0 +1,36 @@
+## @file
+#  Early PMIC watchdog probe for the MSM8905 port.
+#
+#  Copyright (c) 2026, the MSM8905 port contributors
+#  SPDX-License-Identifier: BSD-2-Clause-Patent
+##
+
+[Defines]
+  INF_VERSION                    = 0x00010005
+  BASE_NAME                      = MsmPmicProbeDxe
+  FILE_GUID                      = 2b8c1d4e-6f3a-4c57-8e21-9d0a5b7c4e18
+  MODULE_TYPE                    = DXE_DRIVER
+  VERSION_STRING                 = 1.0
+  ENTRY_POINT                    = MsmPmicProbeInitialize
+
+[Sources]
+  MsmPmicProbeDxe.c
+
+[Packages]
+  MdePkg/MdePkg.dec
+  ArmPkg/ArmPkg.dec
+  MSM8905Pkg/MSM8905Pkg.dec
+
+[LibraryClasses]
+  BaseLib
+  SerialPortLib
+  UefiBootServicesTableLib
+  UefiDriverEntryPoint
+
+[Protocols]
+  gQcomPm8x41ProtocolGuid
+
+# Run unconditionally and poll for the protocol ourselves; the Depex on the
+# PMIC protocol never fired in practice.
+[Depex]
+  TRUE

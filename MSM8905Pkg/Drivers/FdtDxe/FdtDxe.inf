@@ -1,0 +1,45 @@
+## @file
+#  Install the platform device tree as the UEFI FDT configuration table.
+#
+#  The DTB is embedded in the firmware volume as a raw section, so an OS
+#  started through UEFI (e.g. a Linux EFI stub) receives a valid device tree
+#  even though the console and storage stack do not use one.
+#
+#  Copyright (c) 2026, FIXME
+#
+#  SPDX-License-Identifier: BSD-2-Clause-Patent
+#
+##
+
+[Defines]
+  INF_VERSION                    = 0x00010005
+  BASE_NAME                      = FdtDxe
+  FILE_GUID                      = 3f0a1c62-5d84-4b19-a7e3-6c2d1b8f4a55
+  MODULE_TYPE                    = DXE_DRIVER
+  VERSION_STRING                 = 1.0
+  ENTRY_POINT                    = FdtDxeEntryPoint
+
+[Sources]
+  FdtDxe.c
+
+[Packages]
+  MdePkg/MdePkg.dec
+  MdeModulePkg/MdeModulePkg.dec
+  EmbeddedPkg/EmbeddedPkg.dec
+
+[LibraryClasses]
+  BaseLib
+  DebugLib
+  DxeServicesLib
+  MemoryAllocationLib
+  IoLib
+  UefiBootServicesTableLib
+  UefiDriverEntryPoint
+  UefiLib
+
+[Guids]
+  gFdtTableGuid
+  gDtPlatformDefaultDtbFileGuid
+
+[Depex]
+  TRUE

@@ -1,0 +1,54 @@
+# SimpleFbDxe.inf: SPI ST7789 panel framebuffer + self-drawn console.
+
+[Defines]
+  INF_VERSION                    = 0x00010005
+  BASE_NAME                      = SimpleFbDxe
+  FILE_GUID                      = dcfd1e6d-788d-4ffc-8e1b-ca2f75651a92
+  MODULE_TYPE                    = DXE_DRIVER
+  VERSION_STRING                 = 1.0
+  ENTRY_POINT                    = SimpleFbDxeInitialize
+
+[BuildOptions.ARM]
+  GCC:*_*_*_CC_FLAGS = -Wno-pointer-to-int-cast -Wno-overflow -Wno-int-to-pointer-cast
+  # Bit-bang SPI hot loops: keep them optimised even in DEBUG builds.
+  GCC:*_*_*_CC_FLAGS = -O2
+
+[Sources.common]
+  SimpleFbDxe.c
+  SpiPanel.c
+  SpiTextOut.c
+
+[Packages]
+  MdePkg/MdePkg.dec
+  MdeModulePkg/MdeModulePkg.dec
+  MSM8905Pkg/MSM8905Pkg.dec
+
+[LibraryClasses]
+  BaseLib
+  UefiBootServicesTableLib
+  UefiDriverEntryPoint
+  BaseMemoryLib
+  MemoryAllocationLib
+  DebugLib
+  IoLib
+  FrameBufferBltLib
+  CacheMaintenanceLib
+  TimerLib
+  PcdLib
+  MsmQupSpiLib
+
+[FixedPcd]
+  gMSM8905PkgTokenSpaceGuid.PcdBusyHeartbeat
+  gMSM8905PkgTokenSpaceGuid.PcdBootDelaySeconds
+  gMSM8905PkgTokenSpaceGuid.PcdTimelineProbe
+  gMSM8905PkgTokenSpaceGuid.PcdMaskSpis
+  gMSM8905PkgTokenSpaceGuid.PcdSpiPanelTextOut
+
+[Protocols]
+  gEfiGraphicsOutputProtocolGuid ## PRODUCES
+  gEfiSimpleTextOutProtocolGuid ## PRODUCES
+  gEfiDevicePathProtocolGuid    ## CONSUMES
+  gEfiCpuArchProtocolGuid
+
+[Depex]
+  gEfiCpuArchProtocolGuid

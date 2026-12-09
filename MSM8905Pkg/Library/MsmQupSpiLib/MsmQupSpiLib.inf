@@ -1,0 +1,35 @@
+## @file
+#  Polled BLSP1 QUP4 SPI controller library (MSM8905).
+#
+#  Ported from lk2nd's platform/msm_shared/spi_qup.c without the interrupt
+#  driven transfer path.
+#
+#  Copyright (c) 2026, the MSM8905 port contributors
+#  SPDX-License-Identifier: BSD-2-Clause-Patent
+##
+
+[Defines]
+  INF_VERSION                    = 0x00010005
+  BASE_NAME                      = MsmQupSpiLib
+  FILE_GUID                      = 4e7b3c22-8a1d-4f6e-9b53-2c7d9e1a4b60
+  MODULE_TYPE                    = BASE
+  VERSION_STRING                 = 1.0
+  LIBRARY_CLASS                  = MsmQupSpiLib
+
+[Sources]
+  MsmQupSpiLib.c
+
+[Packages]
+  MdePkg/MdePkg.dec
+  ArmPkg/ArmPkg.dec
+  MSM8905Pkg/MSM8905Pkg.dec
+
+[LibraryClasses]
+  ArmLib
+  BaseLib
+  BaseMemoryLib
+  CacheMaintenanceLib
+  DebugLib
+  IoLib
+  PrintLib
+  TimerLib

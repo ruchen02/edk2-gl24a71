@@ -1,0 +1,60 @@
+## @file
+#  Simple Text Output protocol that writes to the UART.
+#
+#  Lets the UEFI console (and therefore BDS) be observed over the serial port
+#  while the framebuffer path is still being brought up.
+#
+#  Copyright (c) 2026, FIXME
+#
+#  SPDX-License-Identifier: BSD-2-Clause-Patent
+#
+##
+
+[Defines]
+  INF_VERSION                    = 0x00010005
+  BASE_NAME                      = SerialTextOutDxe
+  FILE_GUID                      = 2f6a1c33-9b4d-4e77-8c31-5d2e4b6a7c90
+  MODULE_TYPE                    = DXE_DRIVER
+  VERSION_STRING                 = 1.0
+  ENTRY_POINT                    = SerialTextOutEntryPoint
+
+[Sources]
+  SerialTextOutDxe.c
+
+[Packages]
+  MdePkg/MdePkg.dec
+  MdeModulePkg/MdeModulePkg.dec
+  MSM8905Pkg/MSM8905Pkg.dec
+
+[LibraryClasses]
+  BaseLib
+  DebugLib
+  IoLib
+  MemoryAllocationLib
+  PcdLib
+  TimerLib
+  SerialPortLib
+  UefiBootServicesTableLib
+  UefiDriverEntryPoint
+  UefiLib
+
+[FixedPcd]
+  gMSM8905PkgTokenSpaceGuid.PcdSpiPanelTextOut
+  gMSM8905PkgTokenSpaceGuid.PcdSerialConsoleTimers
+  gMSM8905PkgTokenSpaceGuid.PcdReassertClocks
+
+[Protocols]
+  gEfiSimpleTextOutProtocolGuid                 ## PRODUCES
+  gEfiSimpleTextInProtocolGuid                  ## PRODUCES
+  gEfiTimerArchProtocolGuid                     ## CONSUMES
+
+[Guids]
+  gEfiConsoleOutDeviceGuid
+  gEfiConsoleInDeviceGuid
+  gEfiEventReadyToBootGuid
+
+[Depex]
+  # The key-polling and ConOut-reclaim timers need gBS->SetTimer to actually
+  # fire, which requires the Timer Architectural Protocol. With a TRUE depex
+  # this driver loaded before TimerDxe and its timers never ran.
+  gEfiTimerArchProtocolGuid

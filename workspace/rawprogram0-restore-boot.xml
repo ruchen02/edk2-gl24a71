@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<data>
+  <program SECTOR_SIZE_IN_BYTES="512" file_sector_offset="0" filename="original-boot.img" label="boot" num_partition_sectors="65536" physical_partition_number="0" start_sector="396384" />
+</data>

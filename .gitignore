@@ -1,0 +1,36 @@
+# Build outputs
+Build/
+workspace/Build/
+workspace/*.fd
+workspace/*.FD
+*.o
+*.d
+*.efi
+*.dll
+*.map
+
+# Generated firmware images and dumps (large binaries, reproduce with scripts)
+*.img
+*.bin
+*.bin.gz
+workspace/*.img
+workspace/gl24a71-kernel-v2
+workspace/gl24a71-uefi-v2.img
+device-originals/*.img
+device-originals/*.bin
+device-originals/_other-device-mt6765/
+
+# Large binary archives
+*.tar.gz
+*.zip
+
+# Local logs / scratch
+*.log
+/tmp/
+.~*
+
+# Editor / OS noise
+.DS_Store
+Thumbs.db
+.vscode/
+*.swp

@@ -1,0 +1,34 @@
+diff --git a/lk2nd/device/dts/msm8909/rules.mk b/lk2nd/device/dts/msm8909/rules.mk
+index 3d2a6b3..4f6b7c8 100644
+--- a/lk2nd/device/dts/msm8909/rules.mk
++++ b/lk2nd/device/dts/msm8909/rules.mk
+@@ -5,6 +5,7 @@ QCDTBS += \
+ 	$(LOCAL_DIR)/apq8009-1gb-qrd-skue.dtb \
+ 	$(LOCAL_DIR)/apq8009-lenovo-tb-x103f.dtb \
+ 	$(LOCAL_DIR)/msm8905-qrd-skub.dtb \
++	$(LOCAL_DIR)/msm8905-gl24a71.dtb \
+ 	$(LOCAL_DIR)/msm8909-1gb-qrd-skuc.dtb \
+ 	$(LOCAL_DIR)/msm8909-1gb-qrd-skue.dtb \
+ 	$(LOCAL_DIR)/msm8909-huawei-scale.dtb \
+diff --git a/lk2nd/device/panel.c b/lk2nd/device/panel.c
+index 4f204f3..929dca2 100644
+--- a/lk2nd/device/panel.c
++++ b/lk2nd/device/panel.c
+@@ -25,6 +25,17 @@ static int lk2nd_panel_detect(const void *dtb, int node)
+ 	int old_len, new_len, ts_len, name_len;
+ 	bool replace_mode;
+ 	const fdt32_t *sony_adc_prop;
++	const char *intf;
++	int intf_len;
++
++	/*
++	 * A device may override the interface reported by the stock command
++	 * line. The GL24A71 vendor tree advertises a DSI panel while the real
++	 * link is 4-wire SPI, so the panel node sets lk2nd,panel-intf = "spi".
++	 */
++	intf = getprop_str(dtb, node, "lk2nd,panel-intf", &intf_len);
++	if (intf && intf_len > 0)
++		panel->intf = strndup(intf, intf_len);
+ 
+ 	/* Should have been set from parsed command line or display driver */
+ 	if (!panel->name && !panel->sony_lcdid_adc) {
