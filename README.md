@@ -56,6 +56,18 @@ This tree carries a port for the **GL24A71** feature phone, also known as the
 | Storage | eMMC (slot 1) and the microSD card (slot 2, per-block reads) |
 | SPMI/PMIC | `SpmiDxe` detects the v2 arbiter from the hardware version register; PMIC register access works |
 
+
+### Panel variants — check the LCD FPC first
+
+The QUP SPI driver only works with LCD panels manufactured by **Holitech**; the
+manufacturer name is printed on the panel's FPC ribbon cable, so check it before
+expecting QUP support.
+
+On a Holitech panel both lk2nd and EDK2 can drive the display over the QUP
+controller, which gives fast full-frame transfers. Panels from other
+manufacturers can only be driven in bit-bang mode: the display still comes up
+and remains usable, but frame updates are noticeably slower.
+
 ### Known issue: the platform freezes a fixed time after boot
 
 The system stops roughly 10-12 seconds into EDK2 (Shell countdown freezes, all
