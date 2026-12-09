@@ -37,10 +37,6 @@ Finally, you can use one of the device scripts in the scripts folder to build yo
 
 Then fastboot boot uefi.img from lk2nd.
 
-# Credits
-
-SimpleFbDxe screen driver is from imbushuo's [Lumia950XLPkg](https://github.com/WOA-Project/Lumia950XLPkg).
-
 ## GL24A71 (MSM8905) port notes
 
 This tree carries a port for the **GL24A71** feature phone, also known as the
@@ -85,8 +81,6 @@ timer callbacks stop). Evidence gathered so far:
 - reading or writing the GIC distributor after that point **hangs the AXI bus**
   (the device goes dark), so the GIC block appears to become inaccessible.
 
-Current workaround direction: bypass the EDK2 interrupt path entirely by booting
-Linux from `lk2nd`'s extlinux support instead of through UEFI.
 
 ### Diagnostic switches
 
@@ -107,3 +101,11 @@ Linux from `lk2nd`'s extlinux support instead of through UEFI.
 `scripts/gl24a71_merge_lk2nd.py` merges `lk2nd` (first 512 KiB of the `boot`
 partition) with the UEFI boot image and emits the matching `rawprogram0-*.xml`
 for QFIL/Firehose (`start_sector=396384`).
+
+# Credits
+
+- [sonic011gamer/edk2-msm8909](https://github.com/sonic011gamer/edk2-msm8909) — the
+  MSM8909 EDK2 project this port is derived from: BootShim, the MSM8909Pkg
+  platform code and the build scripts all originate there.
+
+SimpleFbDxe screen driver is from imbushuo's [Lumia950XLPkg](https://github.com/WOA-Project/Lumia950XLPkg).

@@ -1,4 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<data>
-  <program SECTOR_SIZE_IN_BYTES="512" file_sector_offset="0" filename="gl24a71-lk2nd-uefi-serial.img" label="boot" num_partition_sectors="16728" physical_partition_number="0" start_sector="396384" />
-</data>
