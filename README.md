@@ -64,23 +64,39 @@ controller, which gives fast full-frame transfers. Panels from other
 manufacturers can only be driven in bit-bang mode: the display still comes up
 and remains usable, but frame updates are noticeably slower.
 
-### Known issue: the platform freezes a fixed time after boot
+### Fixed: the platform froze a fixed time after boot
 
-The system stops roughly 10-12 seconds into EDK2 (Shell countdown freezes, all
-timer callbacks stop). Evidence gathered so far:
+Early builds stopped roughly 10-12 seconds into EDK2 (the Shell countdown
+froze and every timer callback stopped). The cause was an **interrupt storm**:
 
-- not an exception: the vector table is installed and the default handler prints,
-  but nothing is printed;
-- not a watchdog: APPS WDT `CTL` is 0, PMIC stage-2 watchdog reads 0, and lk2nd
-  (which arms/feeds neither) survives indefinitely;
-- not a driver: removing display, storage and the whole SoC driver group does not
-  help;
-- not a broken chainload path: `fastboot boot` reproduces it;
-- **interrupt-related**: a busy loop with `ArmDisableInterrupts()` prints its full
-  60-second heartbeat, while the same loop with interrupts enabled stops;
-- reading or writing the GIC distributor after that point **hangs the AXI bus**
-  (the device goes dark), so the GIC block appears to become inaccessible.
+- `TimerDxe` registers the architecture timer PPIs from
+  `PcdArmArchTimerIntrNum`, `PcdArmArchTimerVirtIntrNum` (default 27),
+  `PcdArmArchTimerSecIntrNum` (default 29) and `PcdArmArchTimerHypIntrNum`;
+- its interrupt handler only clears the **physical** timer (`CNTP`);
+- on this SoC the timer is wired to PPI 19, so enabling the virtual and secure
+  PPIs made them fire forever. IRQ accounting showed ~5 kHz on interrupt IDs 19
+  and 29, which kept the CPU in the handler and starved every callback.
 
+Fix: register a single timer interrupt and skip the others.
+
+```ini
+gArmTokenSpaceGuid.PcdArmArchTimerIntrNum|0x13       # PPI 19 on this SoC
+gArmTokenSpaceGuid.PcdArmArchTimerVirtIntrNum|0x00   # 0 = do not register
+gArmTokenSpaceGuid.PcdArmArchTimerSecIntrNum|0x00
+gArmTokenSpaceGuid.PcdArmArchTimerHypIntrNum|0x00
+```
+
+`ArmPkg/Drivers/TimerDxe/TimerDxe.c` also needs a small change so that a PCD
+value of 0 skips the registration (registering the same PPI twice fails with
+EFI_ALREADY_STARTED). The change is in
+[`patches/edk2-timer-dxe-optional-ppi.patch`](patches/edk2-timer-dxe-optional-ppi.patch):
+
+```
+cd edk2 && git apply ../MSM8905/patches/edk2-timer-dxe-optional-ppi.patch
+```
+
+With this in place the Shell countdown runs to completion and the prompt stays
+alive.
 
 ### Diagnostic switches
 

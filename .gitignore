@@ -34,3 +34,6 @@ device-originals/_other-device-mt6765/
 Thumbs.db
 .vscode/
 *.swp
+
+# Generated flashing XMLs (see scripts/gl24a71_merge_lk2nd.py)
+workspace/rawprogram0-*.xml

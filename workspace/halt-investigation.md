@@ -1,3 +1,42 @@
+
+## RESOLVED (2026-12-10): architecture timer interrupt storm
+
+The freeze was an interrupt storm, not a dead CPU or a broken GIC.
+
+`TimerDxe` registers every architecture timer PPI it is given:
+`PcdArmArchTimerIntrNum`, `PcdArmArchTimerVirtIntrNum`,
+`PcdArmArchTimerSecIntrNum` and `PcdArmArchTimerHypIntrNum`. Its handler only
+clears the **physical** timer (`CNTP`). This SoC raises the timer on PPI 19, so
+enabling the virtual (19) and secure (29) PPIs created interrupts that were
+never deactivated.
+
+Per-ID IRQ accounting in `GicV2IrqInterruptHandler` showed the storm directly:
+
+```
+[irq] first id=19 total=0
+[irq] first id=29 total=1
+[irq] n=50944 last=19 cnt_last=38344      <- ~5 kHz before the freeze
+```
+
+Fix:
+
+- `gArmTokenSpaceGuid.PcdArmArchTimerIntrNum|0x13` (PPI 19),
+- `PcdArmArchTimerVirtIntrNum|0`, `PcdArmArchTimerSecIntrNum|0`,
+  `PcdArmArchTimerHypIntrNum|0`,
+- `ArmPkg/Drivers/TimerDxe/TimerDxe.c`: skip registration when the PCD is 0
+  (`patches/edk2-timer-dxe-optional-ppi.patch`).
+
+After the fix only interrupt 19 is registered, the Shell countdown runs 5 to 1
+and the `Shell>` prompt stays alive.
+
+### Why the earlier evidence was consistent
+
+- the interrupt-free 60-second heartbeat survived because no timer interrupt was
+  taken at all;
+- masking the GIC or touching it looked like a bus hang because the CPU was
+  already pinned in the handler at TPL_HIGH;
+- removing drivers changed nothing because `TimerDxe` (EDK2 core) was the source.
+
 # GL24A71 halt investigation — state as of 2026-12-09
 
 ## Symptom

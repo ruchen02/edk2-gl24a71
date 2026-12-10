@@ -1,0 +1,35 @@
+diff --git a/ArmPkg/Drivers/TimerDxe/TimerDxe.c b/ArmPkg/Drivers/TimerDxe/TimerDxe.c
+index 1559b32..c4bb664 100644
+--- a/ArmPkg/Drivers/TimerDxe/TimerDxe.c
++++ b/ArmPkg/Drivers/TimerDxe/TimerDxe.c
+@@ -382,8 +382,15 @@ TimerInitialize (
+   // Note: Because it is not possible to determine the security state of the
+   // CPU dynamically, we just install interrupt handler for both sec and non-sec
+   // timer PPI
+-  Status = gInterrupt->RegisterInterruptSource (gInterrupt, PcdGet32 (PcdArmArchTimerVirtIntrNum), TimerInterruptHandler);
+-  ASSERT_EFI_ERROR (Status);
++  /*
++   * A PCD value of 0 means "do not register this timer interrupt". Some
++   * platforms only wire one of the arch-timer PPIs, and registering the same
++   * interrupt twice fails with EFI_ALREADY_STARTED.
++   */
++  if (PcdGet32 (PcdArmArchTimerVirtIntrNum) != 0) {
++    Status = gInterrupt->RegisterInterruptSource (gInterrupt, PcdGet32 (PcdArmArchTimerVirtIntrNum), TimerInterruptHandler);
++    ASSERT_EFI_ERROR (Status);
++  }
+ 
+   //
+   // The hypervisor timer interrupt may be omitted by implementations that
+@@ -395,8 +402,10 @@ TimerInitialize (
+     ASSERT_EFI_ERROR (Status);
+   }
+ 
+-  Status = gInterrupt->RegisterInterruptSource (gInterrupt, PcdGet32 (PcdArmArchTimerSecIntrNum), TimerInterruptHandler);
+-  ASSERT_EFI_ERROR (Status);
++  if (PcdGet32 (PcdArmArchTimerSecIntrNum) != 0) {
++    Status = gInterrupt->RegisterInterruptSource (gInterrupt, PcdGet32 (PcdArmArchTimerSecIntrNum), TimerInterruptHandler);
++    ASSERT_EFI_ERROR (Status);
++  }
+ 
+   Status = gInterrupt->RegisterInterruptSource (gInterrupt, PcdGet32 (PcdArmArchTimerIntrNum), TimerInterruptHandler);
+   ASSERT_EFI_ERROR (Status);
